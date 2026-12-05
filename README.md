@@ -4,7 +4,7 @@ An AI-powered email and calendar assistant built around the Model Context Protoc
 
 ## Development status
 
-Gmail MCP server and local OAuth flow implemented. Search and message metadata tools are read-only; draft previews do not send email. Calendar, AI orchestration and the interface are not yet implemented.
+Gmail MCP server and local OAuth flow implemented. Search and message metadata tools are read-only; draft previews do not send email. Calendar MCP server now supports event listing, free/busy checks and event previews. AI orchestration and the interface are not yet implemented.
 
 ## Planned architecture
 
@@ -32,3 +32,14 @@ python -m mailagent.gmail_server
 ```
 
 The server uses MCP over stdio. Run mocked tests with `python -m pytest`. Live Gmail access requires your own OAuth consent.
+
+## Calendar setup
+
+Enable the Google Calendar API in the same Google Cloud project. With the Desktop OAuth client JSON saved locally as `credentials.json`, run:
+
+```sh
+python -m mailagent.calendar_auth
+python -m mailagent.calendar_server
+```
+
+Calendar uses a separate, ignored `calendar_token.json` and read-only OAuth permissions. Tools accept ISO 8601 timestamps with timezone offsets (for example, `2026-12-05T10:00:00+05:30`). Availability applies to the primary calendar only. Event previews do not create events; write operations are not implemented yet. Both servers use MCP over stdio.
