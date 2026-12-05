@@ -11,3 +11,6 @@ __pycache__/
 *.py[cod]
 .venv/
 .pytest_cache/
+
+calendar_token.json
+calendar_token.*
