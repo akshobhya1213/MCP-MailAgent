@@ -4,7 +4,7 @@ An AI-powered email and calendar assistant built around the Model Context Protoc
 
 ## Development status
 
-Gmail MCP server and local OAuth flow implemented. Search and message metadata tools are read-only; draft previews do not send email. Calendar MCP server now supports event listing, free/busy checks and event previews. AI orchestration and the interface are not yet implemented.
+Gmail MCP server and local OAuth flow implemented. Search and message metadata tools are read-only; draft previews do not send email. Calendar MCP server now supports event listing, free/busy checks and event previews. Gemini orchestration and MCP client discovery are implemented. The Streamlit interface is not yet implemented.
 
 ## Planned architecture
 
@@ -43,3 +43,7 @@ python -m mailagent.calendar_server
 ```
 
 Calendar uses a separate, ignored `calendar_token.json` and read-only OAuth permissions. Tools accept ISO 8601 timestamps with timezone offsets (for example, `2026-12-05T10:00:00+05:30`). Availability applies to the primary calendar only. Event previews do not create events; write operations are not implemented yet. Both servers use MCP over stdio.
+
+## Gemini agent
+
+Set `GEMINI_API_KEY` in your local environment (or ignored `.env` file). Optionally set `GEMINI_MODEL`. Authorize Gmail and Calendar before requesting live data. Run `python -m mailagent.agent` for a single-turn CLI demo. The agent discovers six allowlisted tools over MCP stdio and limits tool rounds, calls and response size. External content is untrusted; prompt instructions are a mitigation, not a guarantee against injection. Only read and preview tools are exposed. Relevant email/calendar data is sent to Gemini when tools are used; use a test account or synthetic data for demonstrations. Live integration and tests must be verified locally.
