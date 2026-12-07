@@ -4,7 +4,7 @@ An AI-powered email and calendar assistant built around the Model Context Protoc
 
 ## Development status
 
-Gmail MCP server and local OAuth flow implemented. Search and message metadata tools are read-only; draft previews do not send email. Calendar MCP server now supports event listing, free/busy checks and event previews. Gemini orchestration and MCP client discovery are implemented. The Streamlit interface is not yet implemented.
+Gmail MCP server and local OAuth flow implemented. Search and message metadata tools are read-only; draft previews do not send email. Calendar MCP server now supports event listing, free/busy checks and event previews. Gemini orchestration and MCP client discovery are implemented. A Streamlit interface supports bounded session history and an offline synthetic demo.
 
 ## Planned architecture
 
@@ -47,3 +47,7 @@ Calendar uses a separate, ignored `calendar_token.json` and read-only OAuth perm
 ## Gemini agent
 
 Set `GEMINI_API_KEY` in your local environment (or ignored `.env` file). Optionally set `GEMINI_MODEL`. Authorize Gmail and Calendar before requesting live data. Run `python -m mailagent.agent` for a single-turn CLI demo. The agent discovers six allowlisted tools over MCP stdio and limits tool rounds, calls and response size. External content is untrusted; prompt instructions are a mitigation, not a guarantee against injection. Only read and preview tools are exposed. Relevant email/calendar data is sent to Gemini when tools are used; use a test account or synthetic data for demonstrations. Live integration and tests must be verified locally.
+
+## Chat interface
+
+Run `streamlit run app.py` for an offline demo without credentials. For private local live use only, authorize Google, configure Gemini and set `MAILAGENT_ENABLE_LOCAL_LIVE=1` before launching `streamlit run app.py --server.address 127.0.0.1`. Never enable live mode on a public or shared deployment: it uses the local account's OAuth credentials. The UI keeps up to 12 messages in session state and passes bounded prior context to Gemini only in live mode with consent. Clear conversation resets the session history. The offline demo is deterministic and does not use MCP or Gemini. No external writes are enabled.
