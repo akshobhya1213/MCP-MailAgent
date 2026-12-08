@@ -16,10 +16,11 @@ with st.sidebar:
     if st.session_state.get("mode") != mode:
         st.session_state.messages = []
         st.session_state.mode = mode
+        st.session_state.pop("pending_action", None)
     if st.button("Clear conversation"):
         st.session_state.messages = []
     st.caption("History is stored in this browser session only.")
-    st.caption("Email and calendar writes are disabled.")
+    st.caption("Action approval is simulated; external writes are disabled.")
 
 if mode == "Offline demo":
     st.info("Offline demo uses fictional examples. No Google or Gemini requests are made.")
@@ -54,3 +55,36 @@ if question:
     messages.extend([{"role": "user", "content": question},
                      {"role": "assistant", "content": answer}])
     del messages[:-MAX_HISTORY]
+
+
+# Manual, structured approval is separate from model-generated text.
+from mailagent.approval import propose, execute_approved
+with st.expander("Review an action (simulation only)"):
+    kind = st.selectbox("Action", ["email", "event"])
+    with st.form("action_preview"):
+        if kind == "email":
+            fields = dict(to=st.text_input("Recipient"), subject=st.text_input("Subject"),
+                          body=st.text_area("Body"))
+        else:
+            fields = dict(summary=st.text_input("Event title"),
+                          start=st.text_input("Start (ISO 8601 with offset)"),
+                          end=st.text_input("End (ISO 8601 with offset)"))
+        if st.form_submit_button("Prepare preview"):
+            st.session_state.pop("pending_action", None)
+            try:
+                st.session_state.pending_action = propose(kind, **fields)
+            except ValueError as exc:
+                st.error(str(exc))
+    pending = st.session_state.get("pending_action")
+    if pending:
+        st.text(pending.kind)
+        for name, value in pending.fields:
+            st.text(f"{name}: {value}")
+        if st.button("Approve this simulation", key=pending.nonce):
+            try:
+                st.success(execute_approved(st.session_state, pending.nonce))
+            except (ValueError, RuntimeError) as exc:
+                st.error(str(exc))
+        if st.button("Reject action"):
+            st.session_state.pop("pending_action", None)
+            st.rerun()
