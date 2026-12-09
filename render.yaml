@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: mcp-mailagent
+    runtime: python
+    plan: free
+    buildCommand: pip install .
+    startCommand: streamlit run app.py --server.address 0.0.0.0 --server.port $PORT --server.headless true
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: MAILAGENT_ENABLE_LOCAL_LIVE
+        value: "0"
